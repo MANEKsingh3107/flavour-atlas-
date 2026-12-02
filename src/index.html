@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#EEEEE8">
 <title>Flavour Atlas</title>
+<!--WEBMETA-->
 <!--FONTS-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -215,6 +216,7 @@ textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--li
 .lrow .grow{flex:1;min-width:0}
 .lrow .sub{color:var(--muted);font-size:13px}
 .hint{margin:0;color:var(--muted);font-size:14px;max-width:62ch}
+.hint a{color:var(--accent)}
 @media (max-width:900px){
   .explore,.combine,.spark{grid-template-columns:minmax(0,1fr)}
   .detail{position:static;max-height:none}
@@ -323,6 +325,7 @@ textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--li
 <div class="sheet" id="sheet" hidden><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheetBody"></div></div>
 
 <script>
+const SUPPORT_EMAIL = ''; // filled in by the website build
 /* ---------- DATA ----------
    name | category | taste tags | season | pairings (* = classic) | search aliases
    Pairings are merged both ways, so each match only needs listing once. */
@@ -631,6 +634,7 @@ const Native = {
   tap(){ const h = this.plugin('Haptics'); if(h) h.impact({style:'LIGHT'}).catch(()=>{}); },
   thud(){ const h = this.plugin('Haptics'); if(h) h.impact({style:'MEDIUM'}).catch(()=>{}); }
 };
+const isStandalone = () => { try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch(e){ return false; } };
 const shareWord = () => Native.on ? 'Share' : 'Copy';
 
 /* ---------- STATE ---------- */
@@ -940,7 +944,13 @@ function renderBook(){
     <section class="stack">
       <div class="bh"><h3>About</h3></div>
       <p class="hint">Flavour Atlas · ${KEYS.length} ingredients · ${KEYS.reduce((s,k)=>s+deg(k),0)/2} pairings. Plant-forward pairings for cooks. Everything you add stays on this device; there are no accounts and nothing is tracked or sent anywhere.</p>
-    </section>`;
+      ${SUPPORT_EMAIL && SUPPORT_EMAIL.includes('@') ? `<p class="hint">Questions, or a pairing we should add: <a href="mailto:${esc(SUPPORT_EMAIL)}">${esc(SUPPORT_EMAIL)}</a></p>` : ''}
+      <p class="hint"><a href="privacy.html">Privacy policy</a></p>
+    </section>
+    ${!Native.on && !isStandalone() ? `<section class="stack">
+      <div class="bh"><h3>Put it on your home screen</h3></div>
+      <p class="hint"><b>iPhone:</b> in Safari, tap the Share button, then <b>Add to Home Screen</b>. <b>Android:</b> in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>. It then opens full-screen like an app and works without a connection.</p>
+    </section>` : ''}`;
 }
 
 /* ---------- SHEETS: your own ingredients and pairings ---------- */

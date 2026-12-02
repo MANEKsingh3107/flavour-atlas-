@@ -1,4 +1,10 @@
-# Flavour Atlas: iOS app
+# Flavour Atlas
+
+**Website:** https://maneksingh3107.github.io/flavour-atlas-/ is rebuilt automatically whenever `src/` changes (see `.github/workflows/pages.yml` and `scripts/build-web.mjs`). People can add it to their home screen and it works offline.
+
+The iOS project below is kept for later, if you decide to put it on the App Store.
+
+## iOS app
 
 **No Mac? Read SETUP.md.** It publishes the app from GitHub's cloud Macs. The steps below are for building on your own Mac.
 

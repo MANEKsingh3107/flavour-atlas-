@@ -1,11 +1,11 @@
-# Publishes site/ (support page + privacy policy) to GitHub Pages.
-# Apple needs both links for the App Store listing.
-name: Support and privacy website
+# Publishes Flavour Atlas as a website on GitHub Pages.
+# Runs on every change to the app, or from Actions › "Publish website" › Run workflow.
+name: Publish website
 
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['src/**', 'web/**', 'scripts/build-web.mjs', 'package.json', 'package-lock.json', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,18 +25,30 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Build the website
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: node scripts/build-web.mjs
       - name: Insert support email
         env:
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
         run: |
           if [ -z "$SUPPORT_EMAIL" ]; then
-            echo "::error::Add a repository variable named SUPPORT_EMAIL (step 3 in SETUP.md), then run this again."
-            exit 1
+            echo "::warning::No SUPPORT_EMAIL variable set, so the contact line is hidden."
+            sed -i "s|\[YOUR SUPPORT EMAIL\]||g" _site/*.html
+          else
+            sed -i "s|\[YOUR SUPPORT EMAIL\]|${SUPPORT_EMAIL}|g" _site/*.html
           fi
-          sed -i "s|\[YOUR SUPPORT EMAIL\]|${SUPPORT_EMAIL}|g" site/*.html
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v4

@@ -6,3 +6,4 @@ www/
 *.p8
 api_key.json
 .DS_Store
+_site/
